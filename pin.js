@@ -620,7 +620,12 @@
     '.panel.on{transform:none}',
     '.panel{overscroll-behavior:contain}',
     /* 머리는 어두운 면으로 눌러 둔다. 목록이 흰 바탕이라 위아래가 갈린다. */
-    '.ph{padding:16px 18px;background:#141A26;display:flex;align-items:center;gap:10px}',
+    /* 머리는 굴리는 칸(.pscroll) 바깥에 둔다. 목록을 내려도 닫기 단추가 늘 위에 있다. */
+    '.ph{flex:none;padding:16px 18px;background:#141A26;display:flex;align-items:center;gap:10px}',
+    '.ph .pclose{flex:none;width:40px;height:40px;margin:-8px -8px -8px 0;display:grid;place-items:center;',
+    'border:0;border-radius:10px;background:transparent;color:#fff;font:inherit;font-size:26px;line-height:1;cursor:pointer}',
+    '.ph .pclose:hover{background:rgba(255,255,255,.12)}',
+    '.ph .pclose:focus-visible{outline:2px solid #fff;outline-offset:-2px}',
     '.ph h3{font-size:15px;color:#fff;flex:1;font-weight:700}',
     /*
      * 목록의 스크롤 막대.
@@ -1184,7 +1189,7 @@
     });
 
     panel.innerHTML =
-      '<div class="pscroll"><div class="ph">' +
+      '<div class="ph">' +
       '<h3>' + (cuts.length ? (cuts.length + 1) + '차 진행 중 · ' : '') +
         '수정 요청 ' + (here.length + other.length) + '건' +
         (company ? ' · ' + esc(company) : '') + '</h3>' +
@@ -1199,7 +1204,12 @@
         (isAsog ? "ASOG" : "고객") +
         (!isAsog && author ? ' · ' + esc(author) : '') +
       '</span>' +
-      '</div>' +
+      /*
+       * 머리 오른쪽 끝 닫기. 모바일에서는 패널이 화면 폭을 다 덮어 바깥 손잡이를
+       * 찾아 눌러야 닫혔다. 손가락이 닿는 자리에 둔다.
+       */
+      '<button type="button" class="pclose" id="pclose" aria-label="목록 닫기" title="목록 닫기">×</button>' +
+      '</div><div class="pscroll">' +
       '<div class="srch"><input id="q" type="search" autocomplete="off" ' +
         'placeholder="번호·내용으로 검색 (예: 70)" value="' + esc(searchQ) + '">' +
         '<div class="sn" id="sn"></div></div>' +
@@ -1245,6 +1255,7 @@
       if (!inList) e.preventDefault();
     }, { passive: false });
 
+    panel.querySelector("#pclose").onclick = function () { closePanel(); };
     var addBtn = panel.querySelector("#add");
     if (addBtn) addBtn.onclick = function () { setPlacing(true); };
 
